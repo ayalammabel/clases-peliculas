@@ -441,8 +441,27 @@
             const cats = el('div', 'enc-bars');
             const quotes = el('div', 'enc-detail enc-voces-estudiantes');
             if (a.categorias.length) {
-                a.categorias.forEach(c => {
-                    const cb = bar(c.nombre, c.frecuencia, temas, pct(c.frecuencia / temas * 100), () => {
+            // Estudiantes únicos asociados a la mirada seleccionada
+            const estudiantesMirada = new Set(
+                a.categorias.flatMap(c =>
+                    c.comentarios.map(r => String(r._index))
+                )
+            );
+        
+            const baseMirada = estudiantesMirada.size;
+        
+            a.categorias.forEach(c => {
+        
+                const frecuenciaCategoria = new Set(
+                    c.comentarios.map(r => String(r._index))
+                ).size;
+        
+                const cb = bar(
+                    c.nombre,
+                    frecuenciaCategoria,
+                    baseMirada,
+                    pct(frecuenciaCategoria / baseMirada * 100),
+                    () => {
                         select(cats, cb);
                         testimony(quotes, c.nombre, c.comentarios, 'preg_28');
                     });
