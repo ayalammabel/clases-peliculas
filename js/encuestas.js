@@ -204,57 +204,170 @@
     // ==========================================
 
     function recuerdos(root, q) {
-
+    
         const s = section(
             root,
             'Recuerdos de la experiencia',
             q
         );
-
+    
+        s.classList.add('enc-recuerdos');
+    
         s.append(
-            note(
-                '48 estudiantes · Selecciona un concepto para consultar las respuestas.'
-            )
+            note('Explora los conceptos que permanecen en la memoria de los estudiantes.')
         );
-
-        const group = el('div', 'enc-cloud');
-        const detail = el('div', 'enc-detail');
-
-        s.append(
-            group,
-            detail,
-            note(
-                q.nota_metodologica +
-                ' Cinco respuestas sin concepto identificado no se incluyen en la nube.'
-            )
+    
+        const conceptos = [...q.conceptos]
+            .sort((a, b) => b.frecuencia - a.frecuencia);
+    
+        const colores = [
+            '#351957',
+            '#7654A5',
+            '#A16C93',
+            '#96712F',
+            '#937BB4'
+        ];
+    
+        const ns = 'http://www.w3.org/2000/svg';
+    
+        const svg = document.createElementNS(ns, 'svg');
+    
+        svg.setAttribute('class', 'enc-wordcloud');
+        svg.setAttribute('role', 'group');
+        svg.setAttribute(
+            'aria-label',
+            'Nube de conceptos recordados por los estudiantes'
         );
-
-        q.conceptos.forEach(c => {
-
-            const b = button(c.nombre, '', () => {
-
-                select(group, b);
-
-                testimony(
-                    detail,
-                    c.nombre,
-                    c.comentarios,
-                    'preg_27',
-                    c.frecuencia + ' estudiantes · ' +
-                    pct(c.porcentaje)
+    
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+    
+        const max = Math.max(
+            ...conceptos.map(c => c.frecuencia),
+            1
+        );
+    
+        const colocados = [];
+    
+        const cx = 500;
+        const cy = 260;
+    
+        conceptos.forEach((c, i) => {
+    
+            const size = 17 + 48 *
+                Math.pow(
+                    (c.frecuencia - 1) / Math.max(max - 1, 1),
+                    0.7
                 );
+    
+            const weight = c.frecuencia > 2 ? 700 : 500;
+    
+            ctx.font = `${weight} ${size}px Arial`;
+    
+            const width = ctx.measureText(c.nombre).width + 14;
+            const height = size * 1.35;
+    
+            let x = cx;
+            let y = cy;
+    
+            for (let step = 0; ; step++) {
+    
+                const angle = step * 0.22 + i * 2.4;
+                const radius = step * 0.65;
+    
+                x = cx + Math.cos(angle) * radius * 1.65;
+                y = cy + Math.sin(angle) * radius * 0.8;
+    
+                const collision = colocados.some(p =>
+                    Math.abs(x - p.x) < (width + p.width) / 2 &&
+                    Math.abs(y - p.y) < (height + p.height) / 2
+                );
+    
+                if (!collision) break;
+            }
+    
+            colocados.push({
+                x,
+                y,
+                width,
+                height
             });
-
-            b.style.fontSize =
-                (.85 + Math.sqrt(c.frecuencia) * .55) + 'rem';
-
-            b.title = c.frecuencia + ' estudiantes';
-
-            group.append(b);
+    
+            const word = document.createElementNS(ns, 'text');
+    
+            word.setAttribute('x', x);
+            word.setAttribute('y', y);
+            word.setAttribute('text-anchor', 'middle');
+            word.setAttribute('dominant-baseline', 'central');
+            word.setAttribute('font-family', 'Arial, sans-serif');
+            word.setAttribute('font-size', size);
+            word.setAttribute('font-weight', weight);
+            word.setAttribute('fill', colores[i % colores.length]);
+            word.setAttribute('tabindex', '0');
+    
+            word.textContent = c.nombre;
+    
+            const porcentaje = new Intl.NumberFormat('es-CO', {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1
+            }).format(c.frecuencia / 48 * 100);
+    
+            const tooltip = document.createElementNS(ns, 'title');
+    
+            tooltip.textContent = `${c.nombre}: ${porcentaje} %`;
+    
+            word.setAttribute(
+                'aria-label',
+                tooltip.textContent
+            );
+    
+            word.append(tooltip);
+            svg.append(word);
         });
-
-        group.firstElementChild.click();
+    
+        if (colocados.length) {
+    
+            const minX = Math.min(
+                ...colocados.map(p => p.x - p.width / 2)
+            ) - 25;
+    
+            const maxX = Math.max(
+                ...colocados.map(p => p.x + p.width / 2)
+            ) + 25;
+    
+            const minY = Math.min(
+                ...colocados.map(p => p.y - p.height / 2)
+            ) - 25;
+    
+            const maxY = Math.max(
+                ...colocados.map(p => p.y + p.height / 2)
+            ) + 25;
+    
+            svg.setAttribute(
+                'viewBox',
+                `${minX} ${minY} ${maxX - minX} ${maxY - minY}`
+            );
+        }
+    
+        s.append(svg);
+    
+        s.append(
+            note(
+                'El tamaño de cada concepto representa su recurrencia ' +
+                'en las respuestas. Pasa el cursor sobre una palabra ' +
+                'para consultar su porcentaje.'
+            )
+        );
+    
+        s.append(
+            note(
+                'Base: 48 estudiantes. Una respuesta puede contener ' +
+                'varios conceptos. Cinco respuestas sin conceptos ' +
+                'identificados no se incluyen en la nube.'
+            )
+        );
     }
+
 
     // ==========================================
     // ILUSTRACIONES DE LAS TRES MIRADAS
