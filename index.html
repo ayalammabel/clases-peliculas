@@ -14,6 +14,7 @@
 
     <link rel="stylesheet" href="css/styles.css?v=2">
     <link rel="stylesheet" href="css/mediadores.css">
+    <link rel="stylesheet" href="css/encuestas.css">
 </head>
 
 <body>
@@ -94,6 +95,7 @@
                             Mapa de trayectoria
                         </button>
                 
+                        <button class="nav-dropdown-item" type="button" data-exercise="encuesta">Resultados de la encuesta</button>
                     </div>
                 
                 </div>
@@ -109,6 +111,8 @@
                         <button class="nav-dropdown-item" type="button" data-medi-menu-exercise="trayectoria">Mapa de trayectoria</button>
                     </div>
                 </div>
+
+                <button class="nav-link view-link" type="button" data-view="estudiantes">Estudiantes</button>
 
                 <button
                     class="nav-link view-link"
@@ -766,7 +770,8 @@
 
                 </section>
 
-            </div>
+            <section id="panel-encuesta" class="exercise-panel" data-exercise-panel="encuesta" hidden><div id="enc-docentes" class="encuestas"></div></section>
+</div>
 
         </section>
 
@@ -873,6 +878,7 @@
 
         </section>
 
+        <section id="view-estudiantes" class="app-view" data-view-panel="estudiantes" hidden><div class="content-container"><div class="page-heading"><p class="section-label">Estudiantes</p><h1>La experiencia desde la mirada de los estudiantes</h1></div><div id="enc-estudiantes" class="encuestas"></div></div></section>
     </main>
 
 
@@ -886,8 +892,10 @@
         defer
     ></script>
 
+    <script src="js/encuestas.js" defer></script>
 </body>
 
 </html>
+
 
 
