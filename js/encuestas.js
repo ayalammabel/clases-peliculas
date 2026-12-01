@@ -353,14 +353,6 @@
     
         s.append(
             note(
-                'El tamaño de cada concepto representa su recurrencia ' +
-                'en las respuestas. Pasa el cursor sobre una palabra ' +
-                'para consultar su porcentaje.'
-            )
-        );
-    
-        s.append(
-            note(
                 'Base: 48 estudiantes. Una respuesta puede contener ' +
                 'varios conceptos. Cinco respuestas sin conceptos ' +
                 'identificados no se incluyen en la nube.'
