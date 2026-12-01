@@ -471,7 +471,7 @@
                     select(cats, null);
                     testimony(quotes, a.nombre, a.comentarios, 'preg_28');
                 });
-                detail.append(cats, note('Base: ' + temas + ' estudiantes con temática identificada. Clasificación múltiple; incluye asociaciones secundarias de otros ámbitos.'), all, quotes);
+                detail.append(cats,note('Base: ' + baseMirada +' estudiantes asociados a esta mirada. ' +'Una respuesta puede estar asociada a varias temáticas.'), all, quotes);
                 cats.firstElementChild.click();
             } else {
                 detail.append(quotes);
