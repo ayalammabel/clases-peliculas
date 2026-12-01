@@ -431,7 +431,7 @@
         const film = el('div', 'enc-miradas-grid');
         const unknown = el('div', 'enc-miradas-unknown');
         const detail = el('div', 'enc-miradas-detail');
-        miradas.append(film, unknown, note('Base: ' + cambios + ' estudiantes que manifestaron un cambio total o parcial. Un ámbito principal por estudiante.'), detail);
+        miradas.append( film, note('Base: ' + cambios + ' estudiantes. El ' +pct((cambios - temas) / cambios * 100) +' no especificó el contenido de su reflexión.'),    detail);
         s.append(miradas);
 
         function show(a, b) {
