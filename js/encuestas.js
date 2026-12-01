@@ -1,3 +1,4 @@
+
 (() => {
     'use strict';
 
@@ -10,7 +11,8 @@
 
     const pct = n =>
         new Intl.NumberFormat('es-CO', {
-            maximumFractionDigits: 3
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1
         }).format(n) + ' %';
 
     const button = (text, cls, fn) => {
@@ -90,10 +92,15 @@
 
         const s = el('section', 'enc-section');
 
-        s.append(
-            el('h2', '', title),
-            el('p', '', q.pregunta)
-        );
+        const introductions = {
+            'Aportes a la formación académica y ciudadana': 'Desde su práctica pedagógica, los docentes identifican diferentes contribuciones de Clases de Película a la formación de los estudiantes. Sus respuestas permiten reconocer los aportes del cine como recurso pedagógico y como espacio de reflexión, encuentro y comprensión de otras realidades.',
+            'Recomendaciones para fortalecer Clases de Película': 'Las recomendaciones de los docentes permiten identificar oportunidades para fortalecer la experiencia cinematográfica, ampliar su alcance y potenciar su articulación con los procesos formativos de las instituciones educativas.',
+            'Recuerdos de la experiencia': 'Los conceptos identificados en las respuestas permiten reconocer las actividades, emociones, aprendizajes y elementos de la experiencia que permanecen en la memoria de los estudiantes después de su participación en Clases de Película.',
+            'Cambio de perspectiva': 'El cine ofrece la posibilidad de acercarse a experiencias y realidades distintas a las propias. Esta sección explora si la participación en Clases de Película propició cambios en la manera en que los estudiantes comprenden su entorno, a otras personas y a sí mismos.'
+        };
+        s.append(el('h2', '', title));
+        if (introductions[title]) s.append(el('p', 'enc-introduccion', introductions[title]));
+        s.append(el('p', 'enc-pregunta-original', q.pregunta));
 
         root.append(s);
 
@@ -213,9 +220,7 @@
     
         s.classList.add('enc-recuerdos');
     
-        s.append(
-            note('Explora los conceptos que permanecen en la memoria de los estudiantes.')
-        );
+
     
         const conceptos = [...q.conceptos]
             .sort((a, b) => b.frecuencia - a.frecuencia);
@@ -349,7 +354,7 @@
             );
         }
     
-        s.append(svg);
+        s.append(svg, note('El tamaño de cada concepto representa su recurrencia en las respuestas de los estudiantes.'));
     
         s.append(
             note(
@@ -392,197 +397,83 @@
     // ==========================================
 
     function reflexion(root, q) {
-
-        const s = section(
-            root,
-            'Cambio de perspectiva',
-            q
-        );
-
-        s.append(note('Base: 48 estudiantes.'));
-
+        const s = section(root, 'Cambio de perspectiva', q);
+        s.classList.add('enc-reflexion');
+        const total = q.total_respuestas;
+        const cambios = q.total_con_cambio;
+        const temas = q.total_con_tematica;
+        const resumen = el('div', 'enc-hallazgo');
+        resumen.append(el('strong', '', pct(cambios / total * 100)),
+            el('p', '', 'De los estudiantes manifestó un cambio total o parcial en su perspectiva.'));
         const stack = el('div', 'enc-stack');
-        const types = el('div', 'enc-bars');
-        const typeDetail = el('div', 'enc-detail');
-
-        typeDetail.hidden = true;
-
-        const colors = [
-            '#58328c',
-            '#987eb7',
-            '#d5cddd',
-            '#77717e'
-        ];
-
+        stack.setAttribute('aria-hidden', 'true');
+        const legend = el('div', 'enc-legend');
+        const colors = ['#563080', '#A28ABA', '#CEC4D9', '#827D88'];
         q.tipos_respuesta.forEach((r, i) => {
-
             const seg = el('span');
-
-            seg.style.width = r.porcentaje + '%';
+            seg.style.width = (r.frecuencia / total * 100) + '%';
             seg.style.background = colors[i];
-
             stack.append(seg);
-
-            const b = bar(
-                r.nombre,
-                r.frecuencia,
-                48,
-                pct(r.porcentaje),
-                () => {
-
-                    select(types, b);
-
-                    typeDetail.hidden = false;
-
-                    testimony(
-                        typeDetail,
-                        r.nombre,
-                        r.comentarios,
-                        'preg_28'
-                    );
-                }
-            );
-
-            types.append(b);
+            const item = el('div', 'enc-legend-item');
+            const dot = el('span', 'enc-legend-dot');
+            dot.style.background = colors[i];
+            const content = el('div');
+            content.append(el('span', '', r.nombre), el('strong', '', pct(r.frecuencia / total * 100)));
+            item.append(dot, content);
+            legend.append(item);
         });
+        s.append(resumen, stack, legend, note('Base: ' + total + ' estudiantes.'));
 
-        s.append(
-            stack,
-            types,
-            typeDetail,
-            el('h3', '', 'Más allá de mi propia realidad'),
-            note(
-                '66,67 % manifestó un cambio total o parcial. ' +
-                'Base de las miradas: 32 estudiantes; ' +
-                'un ámbito principal por estudiante.'
-            )
-        );
-
-        const film = el('div', 'enc-film');
-        const unknown = el('div');
-        const detail = el('div', 'enc-detail');
-
-        s.append(film, unknown, detail);
+        const miradas = el('div', 'enc-miradas');
+        miradas.append(el('h3', 'enc-miradas-titulo', 'Más allá de mi propia realidad'),
+            el('p', 'enc-introduccion', 'Entre quienes manifestaron algún cambio de perspectiva, las respuestas permiten identificar tres ámbitos de reflexión: la propia vida, las experiencias de otras personas y las realidades sociales y territoriales. Estos ámbitos no representan etapas ni niveles de transformación, sino diferentes formas de interpretar la experiencia cinematográfica.'),
+            note('Selecciona una mirada para explorar sus temáticas y participaciones.'));
+        const film = el('div', 'enc-miradas-grid');
+        const unknown = el('div', 'enc-miradas-unknown');
+        const detail = el('div', 'enc-miradas-detail');
+        miradas.append(film, unknown, note('Base: ' + cambios + ' estudiantes que manifestaron un cambio total o parcial. Un ámbito principal por estudiante.'), detail);
+        s.append(miradas);
 
         function show(a, b) {
-
             select(film, b);
             select(unknown, b);
-
-            detail.replaceChildren(
-                el('h3', '', a.nombre),
-                note(
-                    pct(a.porcentaje) +
-                    ' de los 32 estudiantes'
-                )
-            );
-
+            detail.replaceChildren(el('h3', '', a.nombre));
             const cats = el('div', 'enc-bars');
-            const quotes = el('div', 'enc-detail');
-
-            const all = button(
-                'Todas las participaciones de esta mirada',
-                '',
-                () => {
-
-                    select(cats, all);
-
-                    testimony(
-                        quotes,
-                        a.nombre,
-                        a.comentarios,
-                        'preg_28'
-                    );
-                }
-            );
-
-            cats.append(all);
-
+            const quotes = el('div', 'enc-detail enc-voces-estudiantes');
             if (a.categorias.length) {
-
-                detail.append(
-                    note(
-                        'Categorías temáticas: base de 20 estudiantes ' +
-                        'con temática identificada. Clasificación múltiple; ' +
-                        'incluye asociaciones secundarias.'
-                    )
-                );
-
                 a.categorias.forEach(c => {
-
-                    const cb = bar(
-                        c.nombre,
-                        c.frecuencia,
-                        20,
-                        pct(c.porcentaje),
-                        () => {
-
-                            select(cats, cb);
-
-                            testimony(
-                                quotes,
-                                c.nombre,
-                                c.comentarios,
-                                'preg_28',
-                                'Incluye asociaciones temáticas secundarias cuando corresponde.'
-                            );
-                        }
-                    );
-
+                    const cb = bar(c.nombre, c.frecuencia, temas, pct(c.frecuencia / temas * 100), () => {
+                        select(cats, cb);
+                        testimony(quotes, c.nombre, c.comentarios, 'preg_28');
+                    });
                     cats.append(cb);
                 });
+                const all = button('Ver todas las participaciones de esta mirada', 'enc-ver-todas', () => {
+                    select(cats, null);
+                    testimony(quotes, a.nombre, a.comentarios, 'preg_28');
+                });
+                detail.append(cats, note('Base: ' + temas + ' estudiantes con temática identificada. Clasificación múltiple; incluye asociaciones secundarias de otros ámbitos.'), all, quotes);
+                cats.firstElementChild.click();
+            } else {
+                detail.append(quotes);
+                testimony(quotes, a.nombre, a.comentarios, 'preg_28');
             }
-
-            detail.append(cats, quotes);
-
-            all.click();
         }
-
         q.ambitos.forEach((a, i) => {
-
-            const b = button(
-                '',
-                i === 3 ? 'enc-unknown' : '',
-                () => show(a, b)
-            );
-
+            const b = button('', i < 3 ? 'enc-mirada' : 'enc-mirada-no-especificada', () => show(a, b));
             if (i < 3) {
-
-                const svg = document.createElementNS(
-                    'http://www.w3.org/2000/svg',
-                    'svg'
-                );
-
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 svg.setAttribute('viewBox', '0 0 100 100');
                 svg.setAttribute('aria-hidden', 'true');
-
                 svg.innerHTML = art[i];
-
-                b.append(
-                    svg,
-                    el('span', '', a.nombre),
-                    el('strong', '', pct(a.porcentaje))
-                );
-
+                b.append(svg, el('strong', 'enc-mirada-valor', pct(a.frecuencia / cambios * 100)), el('span', 'enc-mirada-nombre', a.nombre));
                 film.append(b);
-
             } else {
-
-                b.append(
-                    el('span', '', a.nombre + ' · '),
-                    el('strong', '', pct(a.porcentaje)),
-                    note(
-                        'Manifestaron un cambio, pero no precisaron su contenido.'
-                    )
-                );
-
-                unknown.append(b);
+                b.append(el('span', '', a.nombre), el('strong', '', pct(a.frecuencia / cambios * 100)));
+                unknown.append(b, note('Manifestaron un cambio, pero no precisaron su contenido.'));
             }
         });
-
-        film.firstElementChild.click();
-
-        s.append(note(q.nota_metodologica));
+        film.firstElementChild?.click();
     }
 
     // ==========================================
@@ -641,4 +532,5 @@
     );
 
 })();
+
 
